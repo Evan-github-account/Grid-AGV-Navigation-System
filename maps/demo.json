@@ -1,0 +1,1055 @@
+{
+ "map": {
+  "name": "demo",
+  "width": 26,
+  "height": 14,
+  "cells": [
+   {
+    "x": 0,
+    "y": 0,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 0,
+    "type": "obstacle"
+   },
+   {
+    "x": 7,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 8,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 9,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 10,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 11,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 12,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 13,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 14,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 15,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 16,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 17,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 18,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 19,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 20,
+    "y": 0,
+    "type": "parking"
+   },
+   {
+    "x": 23,
+    "y": 0,
+    "type": "obstacle"
+   },
+   {
+    "x": 0,
+    "y": 1,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 1,
+    "type": "obstacle"
+   },
+   {
+    "x": 0,
+    "y": 2,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 2,
+    "type": "station",
+    "name": "S1",
+    "face": "LEFT",
+    "layout": "rotate",
+    "process_time": 6.0
+   },
+   {
+    "x": 7,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 8,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 9,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 10,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 12,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 13,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 14,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 15,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 17,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 18,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 19,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 20,
+    "y": 2,
+    "type": "storage"
+   },
+   {
+    "x": 0,
+    "y": 3,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "type": "obstacle"
+   },
+   {
+    "x": 7,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 8,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 9,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 10,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 12,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 13,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 14,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 15,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 17,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 18,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 19,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 20,
+    "y": 3,
+    "type": "storage"
+   },
+   {
+    "x": 25,
+    "y": 3,
+    "type": "charger"
+   },
+   {
+    "x": 0,
+    "y": 4,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 4,
+    "type": "obstacle"
+   },
+   {
+    "x": 4,
+    "y": 4,
+    "type": "obstacle"
+   },
+   {
+    "x": 0,
+    "y": 5,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 5,
+    "type": "station",
+    "name": "S2",
+    "face": "LEFT",
+    "layout": "rotate",
+    "process_time": 6.0
+   },
+   {
+    "x": 0,
+    "y": 6,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 6,
+    "type": "obstacle"
+   },
+   {
+    "x": 7,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 8,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 9,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 10,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 12,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 13,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 14,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 15,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 17,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 18,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 19,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 20,
+    "y": 6,
+    "type": "storage"
+   },
+   {
+    "x": 25,
+    "y": 6,
+    "type": "charger"
+   },
+   {
+    "x": 0,
+    "y": 7,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 7,
+    "type": "obstacle"
+   },
+   {
+    "x": 7,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 8,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 9,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 10,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 12,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 13,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 14,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 15,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 17,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 18,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 19,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 20,
+    "y": 7,
+    "type": "storage"
+   },
+   {
+    "x": 0,
+    "y": 8,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 8,
+    "type": "station",
+    "name": "S3",
+    "face": "LEFT",
+    "layout": "rotate",
+    "process_time": 6.0
+   },
+   {
+    "x": 0,
+    "y": 9,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 9,
+    "type": "obstacle"
+   },
+   {
+    "x": 4,
+    "y": 9,
+    "type": "obstacle"
+   },
+   {
+    "x": 25,
+    "y": 9,
+    "type": "charger"
+   },
+   {
+    "x": 0,
+    "y": 10,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 10,
+    "type": "obstacle"
+   },
+   {
+    "x": 7,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 8,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 9,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 10,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 12,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 13,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 14,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 15,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 17,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 18,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 19,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 20,
+    "y": 10,
+    "type": "storage"
+   },
+   {
+    "x": 0,
+    "y": 11,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 11,
+    "type": "station",
+    "name": "S4",
+    "face": "LEFT",
+    "layout": "rotate",
+    "process_time": 6.0
+   },
+   {
+    "x": 7,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 8,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 9,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 10,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 12,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 13,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 14,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 15,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 17,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 18,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 19,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 20,
+    "y": 11,
+    "type": "storage"
+   },
+   {
+    "x": 0,
+    "y": 12,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 12,
+    "type": "obstacle"
+   },
+   {
+    "x": 0,
+    "y": 13,
+    "type": "obstacle"
+   },
+   {
+    "x": 1,
+    "y": 13,
+    "type": "obstacle"
+   },
+   {
+    "x": 7,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 8,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 9,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 10,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 11,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 12,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 13,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 14,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 15,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 16,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 17,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 18,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 19,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 20,
+    "y": 13,
+    "type": "parking"
+   },
+   {
+    "x": 23,
+    "y": 13,
+    "type": "obstacle"
+   }
+  ]
+ },
+ "racks": [
+  {
+   "name": "RACK001",
+   "x": 8,
+   "y": 2,
+   "face": "UP"
+  },
+  {
+   "name": "RACK002",
+   "x": 9,
+   "y": 2,
+   "face": "UP"
+  },
+  {
+   "name": "RACK003",
+   "x": 7,
+   "y": 3,
+   "face": "UP"
+  },
+  {
+   "name": "RACK004",
+   "x": 8,
+   "y": 3,
+   "face": "UP"
+  },
+  {
+   "name": "RACK005",
+   "x": 10,
+   "y": 3,
+   "face": "UP"
+  },
+  {
+   "name": "RACK006",
+   "x": 12,
+   "y": 2,
+   "face": "UP"
+  },
+  {
+   "name": "RACK007",
+   "x": 13,
+   "y": 2,
+   "face": "UP"
+  },
+  {
+   "name": "RACK008",
+   "x": 15,
+   "y": 2,
+   "face": "UP"
+  },
+  {
+   "name": "RACK009",
+   "x": 12,
+   "y": 3,
+   "face": "UP"
+  },
+  {
+   "name": "RACK010",
+   "x": 14,
+   "y": 3,
+   "face": "UP"
+  },
+  {
+   "name": "RACK011",
+   "x": 15,
+   "y": 3,
+   "face": "UP"
+  },
+  {
+   "name": "RACK012",
+   "x": 17,
+   "y": 2,
+   "face": "UP"
+  },
+  {
+   "name": "RACK013",
+   "x": 19,
+   "y": 2,
+   "face": "UP"
+  },
+  {
+   "name": "RACK014",
+   "x": 20,
+   "y": 2,
+   "face": "UP"
+  },
+  {
+   "name": "RACK015",
+   "x": 18,
+   "y": 3,
+   "face": "UP"
+  },
+  {
+   "name": "RACK016",
+   "x": 19,
+   "y": 3,
+   "face": "UP"
+  },
+  {
+   "name": "RACK017",
+   "x": 8,
+   "y": 6,
+   "face": "UP"
+  },
+  {
+   "name": "RACK018",
+   "x": 9,
+   "y": 6,
+   "face": "UP"
+  },
+  {
+   "name": "RACK019",
+   "x": 7,
+   "y": 7,
+   "face": "UP"
+  },
+  {
+   "name": "RACK020",
+   "x": 8,
+   "y": 7,
+   "face": "UP"
+  },
+  {
+   "name": "RACK021",
+   "x": 10,
+   "y": 7,
+   "face": "UP"
+  },
+  {
+   "name": "RACK022",
+   "x": 12,
+   "y": 6,
+   "face": "UP"
+  },
+  {
+   "name": "RACK023",
+   "x": 13,
+   "y": 6,
+   "face": "UP"
+  },
+  {
+   "name": "RACK024",
+   "x": 15,
+   "y": 6,
+   "face": "UP"
+  },
+  {
+   "name": "RACK025",
+   "x": 12,
+   "y": 7,
+   "face": "UP"
+  },
+  {
+   "name": "RACK026",
+   "x": 14,
+   "y": 7,
+   "face": "UP"
+  },
+  {
+   "name": "RACK027",
+   "x": 15,
+   "y": 7,
+   "face": "UP"
+  },
+  {
+   "name": "RACK028",
+   "x": 17,
+   "y": 6,
+   "face": "UP"
+  },
+  {
+   "name": "RACK029",
+   "x": 19,
+   "y": 6,
+   "face": "UP"
+  },
+  {
+   "name": "RACK030",
+   "x": 20,
+   "y": 6,
+   "face": "UP"
+  },
+  {
+   "name": "RACK031",
+   "x": 18,
+   "y": 7,
+   "face": "UP"
+  },
+  {
+   "name": "RACK032",
+   "x": 19,
+   "y": 7,
+   "face": "UP"
+  },
+  {
+   "name": "RACK033",
+   "x": 8,
+   "y": 10,
+   "face": "UP"
+  },
+  {
+   "name": "RACK034",
+   "x": 9,
+   "y": 10,
+   "face": "UP"
+  },
+  {
+   "name": "RACK035",
+   "x": 7,
+   "y": 11,
+   "face": "UP"
+  },
+  {
+   "name": "RACK036",
+   "x": 8,
+   "y": 11,
+   "face": "UP"
+  },
+  {
+   "name": "RACK037",
+   "x": 10,
+   "y": 11,
+   "face": "UP"
+  },
+  {
+   "name": "RACK038",
+   "x": 12,
+   "y": 10,
+   "face": "UP"
+  },
+  {
+   "name": "RACK039",
+   "x": 13,
+   "y": 10,
+   "face": "UP"
+  },
+  {
+   "name": "RACK040",
+   "x": 15,
+   "y": 10,
+   "face": "UP"
+  },
+  {
+   "name": "RACK041",
+   "x": 12,
+   "y": 11,
+   "face": "UP"
+  },
+  {
+   "name": "RACK042",
+   "x": 14,
+   "y": 11,
+   "face": "UP"
+  },
+  {
+   "name": "RACK043",
+   "x": 15,
+   "y": 11,
+   "face": "UP"
+  },
+  {
+   "name": "RACK044",
+   "x": 17,
+   "y": 10,
+   "face": "UP"
+  },
+  {
+   "name": "RACK045",
+   "x": 19,
+   "y": 10,
+   "face": "UP"
+  },
+  {
+   "name": "RACK046",
+   "x": 20,
+   "y": 10,
+   "face": "UP"
+  },
+  {
+   "name": "RACK047",
+   "x": 18,
+   "y": 11,
+   "face": "UP"
+  },
+  {
+   "name": "RACK048",
+   "x": 19,
+   "y": 11,
+   "face": "UP"
+  }
+ ],
+ "agvs": [
+  {
+   "name": "AGV01",
+   "x": 7,
+   "y": 0,
+   "heading": "UP",
+   "energy": 55.0
+  },
+  {
+   "name": "AGV02",
+   "x": 8,
+   "y": 0,
+   "heading": "UP",
+   "energy": 65.0
+  },
+  {
+   "name": "AGV03",
+   "x": 9,
+   "y": 0,
+   "heading": "UP",
+   "energy": 75.0
+  },
+  {
+   "name": "AGV04",
+   "x": 10,
+   "y": 0,
+   "heading": "UP",
+   "energy": 85.0
+  },
+  {
+   "name": "AGV05",
+   "x": 11,
+   "y": 0,
+   "heading": "UP",
+   "energy": 95.0
+  }
+ ],
+ "params": {
+  "tick_seconds": 0.5,
+  "min_energy": 40,
+  "idle_energy": 60,
+  "work_energy": 70,
+  "max_energy": 98,
+  "drain_per_move": 0.35,
+  "drain_per_second": 0.02,
+  "charge_per_second": 2.0,
+  "max_path": 6,
+  "max_path_forecast": 15,
+  "max_agv_in_station": 1,
+  "re_route_min": 2.0,
+  "re_route_max": 5.0,
+  "max_speed": 40,
+  "turn_spend": 5,
+  "turn_ticks": 1,
+  "normal_spend": 1,
+  "g_weight": 50,
+  "h_weight": 1,
+  "no_pass_through_rack": true,
+  "auto_charge_period": 10.0,
+  "idle_charge_after": 60.0,
+  "auto_park": true,
+  "auto_park_after": 3.0,
+  "auto_tasks": false,
+  "auto_task_period": 4.0
+ }
+}
