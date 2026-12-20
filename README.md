@@ -1,4 +1,6 @@
-# AGV Fleet Control System (VCS) — C# version
+# Grid AGV Navigation System — C# version
+
+An AGV fleet control system (VCS) for grid maps: dispatch, path planning and traffic control for many AGVs.
 
 A re-architected version of an original C# project (G4B_VCS, .NET Framework WinForms, now removed). Its architecture, algorithms and map JSON format match the Python version (separate repo [AGV-VCS-Python](https://github.com/Evan-github-account/AGV-VCS-Python)), and each version can open the other's maps. The Python version also has a TCP module for communicating with real AGVs; the C# version is simulation only.
 
