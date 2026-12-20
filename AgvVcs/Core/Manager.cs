@@ -42,7 +42,7 @@ public class Manager
                 if (ok != null)
                 {
                     ((ChargeTask)ok.CurrentTask).ChargeInterrupt = true;
-                    w.Log($"{ok.Name} 電量足夠，先讓出充電站");
+                    w.Log($"{ok.Name} has enough charge, leaving the charger");
                 }
             }
         }
@@ -78,7 +78,7 @@ public class Manager
             {
                 arriveTimes[t.Id] = w.Time;
                 h.ProcessStart = w.Time;
-                w.Log($"{t.Rack.Name} 抵達 {t.To.Label} 開始加工" + (pt > 0 ? $"（{pt:0.##}s）" : "（等待手動完成）"));
+                w.Log($"{t.Rack.Name} arrived at {t.To.Label}, processing" + (pt > 0 ? $" ({pt:0.##}s)" : " (waiting for manual completion)"));
             }
             if (pt > 0 && !Returned.Contains(t.Id) && w.Time - arriveTimes[t.Id] >= pt && FinishProcessing(t))
                 Returned.Add(t.Id);
@@ -147,7 +147,7 @@ public class Manager
             var avoid = s.OthersRoute(agv);
             avoid.Add(agv.Loc);
             var node = s.FindParking(agv, avoid) ?? s.SideStepNode(agv, w.Params.NoPassThroughRack);
-            if (node != null) Send(agv, node, "閒置讓路");
+            if (node != null) Send(agv, node, "idle yield");
         }
     }
 

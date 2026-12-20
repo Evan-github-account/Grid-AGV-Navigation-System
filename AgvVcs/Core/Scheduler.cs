@@ -88,7 +88,7 @@ public class Scheduler
                 wbm.TargetFace = goStation.TargetFace;
                 wbm.Action = goStation.Action;
                 wbm.Status = TaskStatus.GoToDest;
-                w.Log($"任務#{wbm.Id} 合併 → 前往下一站 {to.Label}");
+                w.Log($"Task #{wbm.Id} merged → next station {to.Label}");
             }
             else if (goHome != null)
             {
@@ -96,10 +96,10 @@ public class Scheduler
                 goHome.Rack = null;
                 goHome.Finish(wbm);
                 wbm.SubTask = SubTask.TableToHome;
-                wbm.Kind = "回庫";
+                wbm.Kind = "Return";
                 wbm.SetTo(to);
                 wbm.Status = TaskStatus.AgvBackToHome;
-                w.Log($"任務#{wbm.Id} 合併 → 回庫 {to.Label}");
+                w.Log($"Task #{wbm.Id} merged → back to storage {to.Label}");
             }
         }
     }
@@ -113,13 +113,13 @@ public class Scheduler
                 (t.TargetFace == task.TargetFace || t.Status != TaskStatus.ArriveDest))
             {
                 task.To.TaskReserve = true;
-                w.Log($"任務#{task.Id} 與 #{t.Id} 重複，已合併");
+                w.Log($"Task #{task.Id} duplicates #{t.Id}, merged");
                 return null;
             }
         }
         Tasks.Add(task);
         task.Start();
-        w.Log($"新增任務{task.Describe()}");
+        w.Log($"New task {task.Describe()}");
         return task;
     }
 
@@ -127,7 +127,7 @@ public class Scheduler
     {
         task.Finish();
         Tasks.Remove(task);
-        w.Log($"手動移除任務#{task.Id}");
+        w.Log($"Task #{task.Id} removed by hand");
     }
 
     public bool IsDestFull(Node node, MTask exclude = null) =>
@@ -199,7 +199,7 @@ public class Scheduler
             {
                 task.NewRoute(new List<Node> { agv.Loc, side });
                 task.SideStep = side;
-                w.Log($"{agv.Name} 讓路 → {side.Label}");
+                w.Log($"{agv.Name} yields → {side.Label}");
                 return;
             }
         }
@@ -299,7 +299,7 @@ public class Scheduler
     public MTask MakeReturnTask(Rack rack)
     {
         bool hooking = Tasks.Any(t => t is RackHookTask && t.Rack == rack && t.SubTask == SubTask.TableToDest);
-        var home = ChooseRackHome(rack, rack.Location) ?? throw new TaskException(13, "找不到空的儲位");
+        var home = ChooseRackHome(rack, rack.Location) ?? throw new TaskException(13, "No free storage cell");
         return hooking
             ? new RackHookTask(w, home, rack, sub: SubTask.TableToHome)
             : new RackMoveTask(w, home, rack, sub: SubTask.TableToHome);

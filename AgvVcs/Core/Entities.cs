@@ -34,7 +34,7 @@ public class ChargeStation
     {
         if (Status != ChargeStationStatus.Idle)
         {
-            w.Log($"充電站{Node} 連結 {agv.Name} 失敗：{Status}");
+            w.Log($"Charger {Node} failed to link {agv.Name}: {Status}");
             return false;
         }
         Agv = agv;
@@ -141,25 +141,25 @@ public class Agv
         }
     }
 
-    /// <summary>One line for the GUI, e.g. "移動至 (8,4)，剩 5 格 | 載 R03".</summary>
+    /// <summary>One line for the GUI, e.g. "moving to (8,4), 5 cells left | carrying R03".</summary>
     public string DescribeState()
     {
         var parts = new List<string>();
         if (!Link.Up()) parts.Add(Link.Text());
         else
         {
-            if (Fault) parts.Add("故障");
-            if (Mode == Mode.Manual) parts.Add("手動");
+            if (Fault) parts.Add("fault");
+            if (Mode == Mode.Manual) parts.Add("manual");
             if (Action.Active) parts.Add(Action.Describe());
-            else if (Charging) parts.Add($"充電中 {Energy:F0}%");
-            else if (ChargeStopped) parts.Add("充電結束");
+            else if (Charging) parts.Add($"charging {Energy:F0}%");
+            else if (ChargeStopped) parts.Add("charge finished");
             else if (Motion.Kind != MotionKind.Stopped) parts.Add(Motion.Describe());
             else if (ProcessingTask != null) parts.Add(ProcessingTask.ProcessText());
-            else if (Blocked) parts.Add($"等待路權 {world.Time - StaticSince:F0}s");
-            else if (parts.Count == 0) parts.Add("閒置");
+            else if (Blocked) parts.Add($"waiting for right of way {world.Time - StaticSince:F0}s");
+            else if (parts.Count == 0) parts.Add("idle");
         }
-        if (Dock && CurrentRack != null && CurrentRack.Agv == this) parts.Add($"載 {CurrentRack.Name}");
-        if (SkipTask) parts.Add("不接單");
+        if (Dock && CurrentRack != null && CurrentRack.Agv == this) parts.Add($"carrying {CurrentRack.Name}");
+        if (SkipTask) parts.Add("no tasks");
         return string.Join(" | ", parts);
     }
 

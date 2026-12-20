@@ -98,8 +98,8 @@ public abstract class MTask
         FinishTime = W.Time;
         status = TaskStatus.TaskFinish;
         if (mergedInto == null) W.FinishedTasks++;
-        W.Log(mergedInto != null ? $"任務#{Id} 已合併到 #{mergedInto.Id}"
-                                 : $"任務{Describe()} 完成 [{Result}]{(agv != null ? $" ({agv.Name})" : "")}");
+        W.Log(mergedInto != null ? $"Task #{Id} merged into #{mergedInto.Id}"
+                                 : $"Task {Describe()} finished [{Result}]{(agv != null ? $" ({agv.Name})" : "")}");
     }
 
     protected virtual void OnFinish() { }
@@ -109,7 +109,7 @@ public abstract class MTask
         Agv = agv;
         StartTime = W.Time;
         agv.CurrentTask = this;
-        W.Log($"任務{Describe()} 指派給 {agv.Name}");
+        W.Log($"Task {Describe()} assigned to {agv.Name}");
     }
 
     public void UnlinkAgv()
@@ -219,25 +219,25 @@ public abstract class MTask
     /// <summary>Send the AGV to a parking spot in the aisle (never under a rack).</summary>
     public void AgvBackHome()
     {
-        if (Agv.Dock) { W.Log($"{Agv.Name} 頂著料架無法回停車位"); return; }
+        if (Agv.Dock) { W.Log($"{Agv.Name} is carrying a rack and cannot go to parking"); return; }
         var node = W.Scheduler.FindParking(Agv);
         if (node == null) { Status = TaskStatus.TaskFinish; return; } // New: no free spot -> finish in place
         SetTo(node);
         SubTask = SubTask.AgvToIdle;
-        W.Log($"任務#{Id} {Agv.Name} 回停車位 → {node.Label}");
+        W.Log($"Task #{Id} {Agv.Name} to parking → {node.Label}");
     }
 
     public abstract void Step();
 
     protected static void CheckRackTask(World w, Node to, Rack rack, SubTask sub, bool checkReserve)
     {
-        if (checkReserve && to.TaskReserve) throw new TaskException(1, $"終點 {to.Label} 已被其他任務預約");
+        if (checkReserve && to.TaskReserve) throw new TaskException(1, $"Destination {to.Label} is reserved by another task");
         var other = w.RackAt(to);
-        if (other != null && other != rack) throw new TaskException(2, $"終點 {to.Label} 已有料架 {other.Name}");
+        if (other != null && other != rack) throw new TaskException(2, $"Destination {to.Label} already has rack {other.Name}");
         if (sub == SubTask.TableToHome && rack.Location != to && w.AgvAt(to) != null)
-            throw new TaskException(5, $"終點 {to.Label} 有其他 AGV");
+            throw new TaskException(5, $"Destination {to.Label} has another AGV");
         if (sub == SubTask.TableToDest && to.Type != CellType.Station)
-            throw new TaskException(12, $"{to.Label} 不是加工站");
+            throw new TaskException(12, $"{to.Label} is not a station");
     }
 }
 
@@ -247,13 +247,13 @@ public class FreeMoveTask : MTask
     public FreeMoveTask(World w, Agv agv, Node to, Priority prio = Priority.Normal)
         : base(w, Check(agv, to), SubTask.FreeMove, prio)
     {
-        Kind = "移動";
+        Kind = "Move";
         LinkAgv(agv);
     }
 
     private static Node Check(Agv agv, Node to)
     {
-        if (agv.CurrentTask != null || to == null) throw new TaskException(20, $"{agv.Name} 已有任務或終點無效");
+        if (agv.CurrentTask != null || to == null) throw new TaskException(20, $"{agv.Name} already has a task, or the destination is invalid");
         return to;
     }
 
@@ -275,12 +275,12 @@ public class ChargeTask : MTask
     public ChargeTask(World w, Agv agv, ChargeStation cs)
         : base(w, Check(agv, cs), SubTask.Charge, Priority.Low)
     {
-        Kind = "充電";
+        Kind = "Charge";
         Cs = cs;
         if (!cs.Link(agv, w))
         {
             To.TaskReserve = false;
-            throw new TaskException(10, "充電站無法連結");
+            throw new TaskException(10, "The charger cannot be linked");
         }
         LinkAgv(agv);
     }
@@ -288,8 +288,8 @@ public class ChargeTask : MTask
     private static Node Check(Agv agv, ChargeStation cs)
     {
         if (!agv.Available || agv.CurrentTask != null || (agv.Dock && agv.Loc.Type != CellType.Charger))
-            throw new TaskException(9, $"{agv.Name} 狀態不允許充電");
-        if (cs == null) throw new TaskException(10, "沒有可用充電站");
+            throw new TaskException(9, $"{agv.Name} cannot charge in its current state");
+        if (cs == null) throw new TaskException(10, "No charger available");
         return cs.Node;
     }
 
@@ -320,15 +320,15 @@ public class RackMoveTask : MTask
         : base(w, Check(w, to, rack, sub), sub, prio, rack, face, action)
     {
         rack.Status = RackStatus.Task;
-        Kind = sub == SubTask.TableToDest ? "搬運" : "回庫";
+        Kind = sub == SubTask.TableToDest ? "Carry" : "Return";
     }
 
     private static Node Check(World w, Node to, Rack rack, SubTask sub)
     {
         CheckRackTask(w, to, rack, sub, true);
         if (rack.Location.TaskReserve && rack.Location != to)
-            throw new TaskException(3, $"料架位置 {rack.Location.Label} 已被預約");
-        if (rack.Status == RackStatus.Task) throw new TaskException(4, $"{rack.Name} 已在任務中");
+            throw new TaskException(3, $"Rack cell {rack.Location.Label} is already reserved");
+        if (rack.Status == RackStatus.Task) throw new TaskException(4, $"{rack.Name} is already in a task");
         return to;
     }
 
@@ -377,7 +377,7 @@ public class RackHookTask : MTask
     {
         ProcessTime = processTime;
         rack.Status = RackStatus.Task;
-        Kind = sub == SubTask.TableToDest ? "加工" : "回庫";
+        Kind = sub == SubTask.TableToDest ? "Process" : "Return";
     }
 
     /// <summary>Processing time of this task: its own value, or the station's.</summary>
@@ -397,12 +397,12 @@ public class RackHookTask : MTask
     {
         if (!Processing) return "";
         var left = ProcessLeft();
-        return $"加工中 @ {To.Label}，" + (left.HasValue ? $"剩 {left.Value:F1}s" : "等待手動完成");
+        return $"processing @ {To.Label}, " + (left.HasValue ? $"{left.Value:F1} s left" : "waiting for manual completion");
     }
 
     private static Node Check(World w, Node to, Rack rack, SubTask sub, double? processTime)
     {
-        if (processTime < 0) throw new TaskException(11, "加工時間不可為負數");
+        if (processTime < 0) throw new TaskException(11, "Process time cannot be negative");
         if (sub == SubTask.TableToHome && rack.Location != to) CheckRackTask(w, to, rack, sub, true);
         else if (sub == SubTask.TableToDest) CheckRackTask(w, to, rack, sub, false);
         return to;

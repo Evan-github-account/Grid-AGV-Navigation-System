@@ -49,24 +49,24 @@ public static class StateText
 
     public static string Text(this LinkState s) => s switch
     {
-        LinkState.Offline => "離線", LinkState.Connecting => "連線中", LinkState.Online => "已連線", _ => "模擬",
+        LinkState.Offline => "offline", LinkState.Connecting => "connecting", LinkState.Online => "online", _ => "simulated",
     };
 
-    public static string Text(this Mode m) => m == Mode.Manual ? "手動" : "自動";
+    public static string Text(this Mode m) => m == Mode.Manual ? "manual" : "auto";
 
-    public static string Text(this Health h) => h switch { Health.Fault => "故障", Health.Warn => "警告", _ => "正常" };
+    public static string Text(this Health h) => h switch { Health.Fault => "fault", Health.Warn => "warning", _ => "ok" };
 
     public static string Text(this ActionKind k) => k switch
     {
-        ActionKind.Lift => "頂升料架", ActionKind.Drop => "放下料架", ActionKind.RotateRack => "旋轉料架",
-        ActionKind.ChargeStart => "開始充電", ActionKind.ChargeStop => "結束充電", _ => "無",
+        ActionKind.Lift => "lift rack", ActionKind.Drop => "drop rack", ActionKind.RotateRack => "rotate rack",
+        ActionKind.ChargeStart => "start charging", ActionKind.ChargeStop => "stop charging", _ => "none",
     };
 
     /// <summary>Short tag drawn under an AGV on the map while the action runs.</summary>
     public static string Tag(this ActionKind k) => k switch
     {
-        ActionKind.Lift => "頂升", ActionKind.Drop => "放下", ActionKind.RotateRack => "轉架",
-        ActionKind.ChargeStart => "接電", ActionKind.ChargeStop => "斷電", _ => null,
+        ActionKind.Lift => "Lift", ActionKind.Drop => "Drop", ActionKind.RotateRack => "Rot",
+        ActionKind.ChargeStart => "Chg+", ActionKind.ChargeStop => "Chg-", _ => null,
     };
 }
 
@@ -110,13 +110,13 @@ public sealed class Motion
         {
             case MotionKind.Moving:
                 string to = Target?.Label ?? "?";
-                if (Cells == 0) return $"抵達 {to}";
-                string s = $"移動至 {to}，剩 {Cells} 格";
-                return Granted >= Cells ? s : s + $"（已核准 {Granted} 格）";
+                if (Cells == 0) return $"arrived at {to}";
+                string s = $"moving to {to}, {Cells} {(Cells == 1 ? "cell" : "cells")} left";
+                return Granted >= Cells ? s : s + $" ({Granted} granted)";
             case MotionKind.Turning:
-                return $"原地{Dirs.TurnText(Turn)}";
+                return $"turning {Dirs.TurnText(Turn)} in place";
             default:
-                return "停止";
+                return "stopped";
         }
     }
 
@@ -143,12 +143,12 @@ public sealed class ActionState
 
     public string Describe()
     {
-        if (!Active) return "無";
+        if (!Active) return "none";
         string s = Kind.Text();
         if (!string.IsNullOrEmpty(Rack)) s += $" {Rack}";
         if (Kind == ActionKind.RotateRack) s += $" {Dirs.TurnText(Turn)}";
         if (Node != null) s += $" @ {Node.Label}";
-        if (Left.HasValue) s += Left.Value >= 0 ? $"，預估剩 {Left.Value:F1}s" : $"，超出預估 {-Left.Value:F1}s";
+        if (Left.HasValue) s += Left.Value >= 0 ? $", about {Left.Value:F1}s left" : $", {-Left.Value:F1}s over the estimate";
         return s;
     }
 
@@ -214,9 +214,9 @@ public static class Dirs
 
     public static string TurnText(int? deg)
     {
-        if (deg == null) return "方向未知";
+        if (deg == null) return "unknown angle";
         if (deg == 0) return "0°";
-        return $"{(deg > 0 ? "順" : "逆")}時針{Math.Abs(deg.Value)}°";
+        return $"{Math.Abs(deg.Value)}° {(deg > 0 ? "CW" : "CCW")}";
     }
 
     /// <summary>

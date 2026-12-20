@@ -55,8 +55,8 @@ internal static class Program
                 w.Params.AutoTasks = true;
                 while (w.Time < secs) w.Step();
                 foreach (var l in w.Logs.TakeLast(15)) Console.WriteLine($"[{l.time,7:F1}s] {l.msg}");
-                Console.WriteLine($"\n模擬 {w.Time:F0} 秒，完成 {w.FinishedTasks} 筆任務，進行中 {w.Scheduler.Tasks.Count} 筆");
-                foreach (var a in w.Agvs) Console.WriteLine($"  {a.Name}: 位置{a.Loc} 電量 {a.Energy:F0}% 里程 {a.Mileage} 格");
+                Console.WriteLine($"\nSimulated {w.Time:F0} s: {w.FinishedTasks} tasks finished, {w.Scheduler.Tasks.Count} in progress");
+                foreach (var a in w.Agvs) Console.WriteLine($"  {a.Name}: at {a.Loc}  battery {a.Energy:F0}%  mileage {a.Mileage} cells");
                 return 0;
             }
         }
@@ -170,7 +170,7 @@ internal static class SelfTest
         Check(rotateOk, "state: rack rotation angle matches the rack");
         Check(actions.TryGetValue(ActionKind.Lift, out var lift) && lift.Rack == rack.Name, "state: lift action names the rack");
         Check(liftTicks == 6 && Math.Abs((lift?.Left ?? 0) - 3.0) < 1e-9, "state: lift takes lift_seconds (3 s = 6 ticks) with estimate");
-        Check(texts.Any(x => x.StartsWith("移動至") && x.Contains("剩")) && texts.Any(x => x.Contains("時針")), "state: description texts");
+        Check(texts.Any(x => x.StartsWith("moving to") && x.Contains("left")) && texts.Any(x => x.Contains("CW")), "state: description texts");
     }
 
     /// <summary>A task's own process time wins over the station's (same as Python test_process_time_per_task).</summary>
@@ -197,7 +197,7 @@ internal static class SelfTest
             if (started != null && !t.Processing) break;
         }
         Check(started != null && w.Time - started < 5.0 && statusOk && left <= 0.5 &&
-              texts.Any(x => x.Contains("加工中") && x.Contains("剩")), "task process time (4 s) overrides the station (100 s)");
+              texts.Any(x => x.Contains("processing") && x.Contains("left")), "task process time (4 s) overrides the station (100 s)");
     }
 
     public static int Run(string demo)
@@ -248,7 +248,7 @@ internal static class SelfTest
             var w = Program.LoadDemo(demo, 1);
             var t = (RackHookTask)w.Scheduler.AddTask(new RackHookTask(w, w.Map.StationByName("S1"), w.Racks[0], RackFace.F2, processTime: 0));
             Run(w, 300);
-            Check(t.Processing && t.ProcessLeft() == null && t.Agv.DescribeState().Contains("等待手動完成"),
+            Check(t.Processing && t.ProcessLeft() == null && t.Agv.DescribeState().Contains("waiting for manual completion"),
                 "process time 0 waits for the operator");
         }
         Console.WriteLine("Stress test (10 AGVs, 3000 s; 5 extra AGVs start on empty storage cells and must leave)");

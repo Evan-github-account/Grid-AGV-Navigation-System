@@ -18,51 +18,51 @@ public class MainForm : Form
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 50 };
     private readonly MapPanel map = new();
     private readonly LegendPanel legend = new() { Dock = DockStyle.Right };
-    private readonly TextBox logBox = new() { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Bottom, Height = 170, Font = new Font("Microsoft JhengHei UI", 10) };
-    private readonly ToolStripButton btnRun = new("▶ 開始");
+    private readonly TextBox logBox = new() { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Bottom, Height = 170, Font = new Font("Segoe UI", 10) };
+    private readonly ToolStripButton btnRun = new("▶ Start");
     private readonly ToolStripLabel lblTime = new();
     private readonly TrackBar speed = new() { Minimum = 1, Maximum = 40, Value = 4, TickStyle = TickStyle.None, Width = 120 };
-    private readonly ToolStripButton chkAuto = new("自動產生任務") { CheckOnClick = true };
-    private readonly ToolStripButton chkPark = new("閒置自動停車") { CheckOnClick = true, Checked = true };
-    private readonly ToolStripButton chkRoute = new("顯示路徑") { CheckOnClick = true, Checked = true };
+    private readonly ToolStripButton chkAuto = new("Auto-generate tasks") { CheckOnClick = true };
+    private readonly ToolStripButton chkPark = new("Auto-park idle AGVs") { CheckOnClick = true, Checked = true };
+    private readonly ToolStripButton chkRoute = new("Show routes") { CheckOnClick = true, Checked = true };
     private readonly NumericUpDown newW = new() { Minimum = 4, Maximum = 80, Value = 20, Width = 50 };
     private readonly NumericUpDown newH = new() { Minimum = 4, Maximum = 60, Value = 12, Width = 50 };
 
     // map editing tab
     private string tool = "select";
     private readonly TextBox stName = new() { Width = 110 };
-    private readonly ComboBox stFace = Combo(new[] { "上", "右", "下", "左" }, "左");
-    private readonly ComboBox stLayout = Combo(new[] { "可旋轉", "不旋轉" }, "可旋轉");
+    private readonly ComboBox stFace = Combo(new[] { "Up", "Right", "Down", "Left" }, "Left");
+    private readonly ComboBox stLayout = Combo(new[] { "Rotatable", "Fixed" }, "Rotatable");
     private readonly NumericUpDown stTime = new() { Minimum = 0, Maximum = 999, Value = 6, DecimalPlaces = 1, Width = 80 };
-    private readonly ComboBox newFace = Combo(new[] { "上", "右", "下", "左" }, "上");
+    private readonly ComboBox newFace = Combo(new[] { "Up", "Right", "Down", "Left" }, "Up");
     private readonly Label lblSel = new() { AutoSize = false, Width = 400, Height = 150 };
     // task tab
     private readonly ComboBox tRack = Combo(Array.Empty<string>(), null);
     private readonly ComboBox tStation = Combo(Array.Empty<string>(), null);
-    private readonly ComboBox tFace = Combo(new[] { "F1", "F2", "F3", "F4", "不指定" }, "F1");
-    private readonly ComboBox tAction = Combo(new[] { "加工後自動回庫 (HookOn)", "放下後 AGV 離開 (ToIdle)", "放下並結束 (Stay)" }, "加工後自動回庫 (HookOn)", 270);
+    private readonly ComboBox tFace = Combo(new[] { "F1", "F2", "F3", "F4", "Any" }, "F1");
+    private readonly ComboBox tAction = Combo(new[] { "Return after processing (HookOn)", "Drop and leave (ToIdle)", "Drop and finish (Stay)" }, "Return after processing (HookOn)", 300);
     private readonly ComboBox tPrio = Combo(Enum.GetNames<Priority>(), "Normal");
     private readonly TextBox tPtime = new() { Width = 70 };
     private readonly ComboBox tAgv = Combo(Array.Empty<string>(), null);
     private DateTime lastLists = DateTime.MinValue;
     private bool listsDirty;
-    private readonly ListView taskList = MakeList(("#", 40), ("類型", 50), ("料架", 70), ("目的", 90), ("AGV", 60), ("狀態", 170));
-    private readonly ListView agvList = MakeList(("AGV", 60), ("位置", 60), ("狀態", 240), ("電量", 50), ("料架", 70), ("任務", 50));
-    private readonly ListView rackList = MakeList(("料架", 80), ("位置", 100), ("F1朝向", 60), ("狀態", 70));
+    private readonly ListView taskList = MakeList(("#", 40), ("Type", 65), ("Rack", 80), ("Destination", 95), ("AGV", 60), ("Status", 170));
+    private readonly ListView agvList = MakeList(("AGV", 60), ("Cell", 50), ("Status", 240), ("Battery", 60), ("Rack", 75), ("Task", 45));
+    private readonly ListView rackList = MakeList(("Rack", 80), ("Cell", 100), ("F1 faces", 70), ("Status", 70));
     private readonly Dictionary<string, TextBox> paramBoxes = new();
 
-    private static readonly Dictionary<string, Heading> HeadNames = new() { ["上"] = Heading.UP, ["右"] = Heading.RIGHT, ["下"] = Heading.DOWN, ["左"] = Heading.LEFT };
+    private static readonly Dictionary<string, Heading> HeadNames = new() { ["Up"] = Heading.UP, ["Right"] = Heading.RIGHT, ["Down"] = Heading.DOWN, ["Left"] = Heading.LEFT };
 
     public MainForm(string path, bool auto = false)
     {
-        Text = "AGV 車隊控制系統";
+        Text = "AGV Fleet Control System";
         Size = new Size(1400, 880);
         WindowState = FormWindowState.Maximized;   // start maximised so the map and its labels are larger
-        Font = new Font("Microsoft JhengHei UI", 10);
+        Font = new Font("Segoe UI", 10);
         StartPosition = FormStartPosition.CenterScreen;
         BuildUi();
         try { SetWorld(File.Exists(path) ? World.Load(path) : DemoMap.Create()); }
-        catch (Exception e) { MessageBox.Show(e.Message, "載入失敗"); SetWorld(DemoMap.Create()); }
+        catch (Exception e) { MessageBox.Show(e.Message, "Load failed"); SetWorld(DemoMap.Create()); }
         timer.Tick += (_, _) => Loop();
         timer.Start();
         if (auto) { chkAuto.Checked = true; speed.Value = 12; ToggleRun(); }
@@ -90,18 +90,18 @@ public class MainForm : Form
         var ts = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(4) };
         btnRun.Click += (_, _) => ToggleRun();
         ts.Items.Add(btnRun);
-        ts.Items.Add(new ToolStripButton("單步", null, (_, _) => { world.Step(); map.Invalidate(); RefreshLists(); }));
-        ts.Items.Add(new ToolStripLabel(" 速度(步/秒)"));
+        ts.Items.Add(new ToolStripButton("Step", null, (_, _) => { world.Step(); map.Invalidate(); RefreshLists(); }));
+        ts.Items.Add(new ToolStripLabel(" Speed (steps/s)"));
         ts.Items.Add(new ToolStripControlHost(speed));
         ts.Items.Add(new ToolStripSeparator());
-        ts.Items.Add(new ToolStripButton("新地圖", null, (_, _) => SetWorld(new World { Map = new MapModel((int)newW.Value, (int)newH.Value, "new") })));
+        ts.Items.Add(new ToolStripButton("New map", null, (_, _) => SetWorld(new World { Map = new MapModel((int)newW.Value, (int)newH.Value, "new") })));
         ts.Items.Add(new ToolStripControlHost(newW));
         ts.Items.Add(new ToolStripLabel("x"));
         ts.Items.Add(new ToolStripControlHost(newH));
-        ts.Items.Add(new ToolStripButton("展示地圖", null, (_, _) => SetWorld(DemoMap.Create())));
-        ts.Items.Add(new ToolStripButton("開啟…", null, (_, _) => OpenFile()));
-        ts.Items.Add(new ToolStripButton("儲存…", null, (_, _) => SaveFile()));
-        ts.Items.Add(new ToolStripButton("重置模擬", null, (_, _) => { running = false; btnRun.Text = "▶ 開始"; SetWorld(World.FromJson(snapshot)); }));
+        ts.Items.Add(new ToolStripButton("Demo map", null, (_, _) => SetWorld(DemoMap.Create())));
+        ts.Items.Add(new ToolStripButton("Open…", null, (_, _) => OpenFile()));
+        ts.Items.Add(new ToolStripButton("Save…", null, (_, _) => SaveFile()));
+        ts.Items.Add(new ToolStripButton("Reset simulation", null, (_, _) => { running = false; btnRun.Text = "▶ Start"; SetWorld(World.FromJson(snapshot)); }));
         ts.Items.Add(new ToolStripSeparator());
         chkAuto.CheckedChanged += (_, _) => world.Params.AutoTasks = chkAuto.Checked;
         chkPark.CheckedChanged += (_, _) => world.Params.AutoPark = chkPark.Checked;
@@ -131,7 +131,7 @@ public class MainForm : Form
         Shown += (_, _) =>
         {
             float k = DeviceDpi / 96f;
-            legend.Width = (int)(185 * k);
+            legend.Width = (int)(215 * k);
             // ListView column widths are pixels; scale them with the screen DPI
             foreach (var lv in new[] { taskList, agvList, rackList })
                 foreach (ColumnHeader col in lv.Columns) col.Width = (int)(col.Width * k);
@@ -162,14 +162,14 @@ public class MainForm : Form
 
     private TabPage BuildEditTab()
     {
-        var page = new TabPage("地圖編輯");
+        var page = new TabPage("Map editing");
         var f = Flow();
-        f.Controls.Add(new Label { Text = "工具（點擊或拖曳）：", AutoSize = true });
+        f.Controls.Add(new Label { Text = "Tools (click or drag on the map):", AutoSize = true });
         var tools = new (string key, string name)[]
         {
-            ("select", "選取 / 查看"), ("empty", "走道"), ("obstacle", "障礙物"), ("storage", "儲位"), ("parking", "停車位"),
-            ("charger", "充電站"), ("station", "加工站"), ("rack", "料架 (新增/刪除)"),
-            ("agv", "AGV (新增/刪除)"), ("move", "指定 AGV 移動到…"),
+            ("select", "Select / inspect"), ("empty", "Aisle"), ("obstacle", "Obstacle"), ("storage", "Storage"), ("parking", "Parking"),
+            ("charger", "Charger"), ("station", "Station"), ("rack", "Rack (add / delete)"),
+            ("agv", "AGV (add / delete)"), ("move", "Move AGV to…"),
         };
         foreach (var (key, name) in tools)
         {
@@ -177,16 +177,16 @@ public class MainForm : Form
             rb.CheckedChanged += (_, _) => { if (rb.Checked) tool = key; };
             f.Controls.Add(rb);
         }
-        var apply = new Button { Text = "套用到選取的加工站", AutoSize = true };
+        var apply = new Button { Text = "Apply to the selected station", AutoSize = true };
         apply.Click += (_, _) => ApplyStation();
-        var sf = Form2(("名稱(空白=自動)", stName), ("料架面朝向", stFace), ("型式", stLayout), ("加工時間(秒,0=手動)", stTime), ("", apply));
-        f.Controls.Add(Group("加工站屬性", sf));
-        f.Controls.Add(Group("新增料架 / AGV", Form2(("料架F1朝向 / AGV車頭", newFace))));
+        var sf = Form2(("Name (blank = auto)", stName), ("Rack face points", stFace), ("Type", stLayout), ("Process time s (0 = by hand)", stTime), ("", apply));
+        f.Controls.Add(Group("Station properties", sf));
+        f.Controls.Add(Group("New rack / AGV", Form2(("Rack F1 face / AGV heading", newFace))));
         f.Controls.Add(lblSel);
         f.Controls.Add(new Label
         {
             AutoSize = true, ForeColor = Color.FromArgb(34, 34, 34), MaximumSize = new Size(420, 0),
-            Text = "提示：各圖示的意思見地圖右側的「圖例」。\n在地圖上按右鍵可查看該格的型態、預約與路權。",
+            Text = "Tip: the legend beside the map explains each symbol.\nRight-click a cell for its type, reservations\nand right of way.",
         });
         page.Controls.Add(f);
         return page;
@@ -194,40 +194,40 @@ public class MainForm : Form
 
     private TabPage BuildTaskTab()
     {
-        var page = new TabPage("任務");
+        var page = new TabPage("Tasks");
         var top = Flow();
         top.Dock = DockStyle.Top;
         top.Height = 400;
-        var b1 = new Button { Text = "新增搬運任務", AutoSize = true };
+        var b1 = new Button { Text = "New transport task", AutoSize = true };
         b1.Click += (_, _) => Try(AddRackTask);
-        var b2 = new Button { Text = "料架回庫", AutoSize = true };
-        b2.Click += (_, _) => Try(() => { var r = world.FindRack(tRack.Text) ?? throw new TaskException(0, "請選擇料架"); world.Scheduler.AddTask(world.Scheduler.MakeReturnTask(r)); });
+        var b2 = new Button { Text = "Return rack", AutoSize = true };
+        b2.Click += (_, _) => Try(() => { var r = world.FindRack(tRack.Text) ?? throw new TaskException(0, "Choose a rack"); world.Scheduler.AddTask(world.Scheduler.MakeReturnTask(r)); });
         var bp = new FlowLayoutPanel { AutoSize = true };
         bp.Controls.AddRange(new Control[] { b1, b2 });
         var pt = new FlowLayoutPanel { AutoSize = true, Margin = Padding.Empty };
         pt.Controls.Add(tPtime);
-        pt.Controls.Add(new Label { AutoSize = true, Text = "空白 = 依加工站，0 = 手動完成", ForeColor = Color.FromArgb(87, 96, 106), Margin = new Padding(3, 6, 3, 3) });
-        top.Controls.Add(Group("料架搬運", Form2(("料架", tRack), ("目的加工站", tStation), ("朝向站點的料面", tFace), ("到站動作", tAction), ("優先權", tPrio), ("加工時間 s", pt), ("", bp))));
+        pt.Controls.Add(new Label { AutoSize = true, Text = "blank = station, 0 = by hand", ForeColor = Color.FromArgb(87, 96, 106), Margin = new Padding(3, 6, 3, 3) });
+        top.Controls.Add(Group("Rack transport", Form2(("Rack", tRack), ("Destination station", tStation), ("Rack face to station", tFace), ("On arrival", tAction), ("Priority", tPrio), ("Process time s", pt), ("", bp))));
 
-        var c1 = new Button { Text = "去充電", AutoSize = true };
+        var c1 = new Button { Text = "Go charge", AutoSize = true };
         c1.Click += (_, _) => Try(() => { var a = SelAgvCombo(); world.Scheduler.AddTask(new ChargeTask(world, a, world.Manager.ChargerFor(a))); });
-        var c2 = new Button { Text = "回停車位", AutoSize = true };
+        var c2 = new Button { Text = "Go park", AutoSize = true };
         c2.Click += (_, _) => Try(() =>
         {
             var a = SelAgvCombo();
-            var home = world.Scheduler.FindParking(a) ?? throw new TaskException(0, "找不到空的停車位");
+            var home = world.Scheduler.FindParking(a) ?? throw new TaskException(0, "No free parking spot");
             world.Scheduler.AddTask(new FreeMoveTask(world, a, home));
         });
         var ap = new FlowLayoutPanel { AutoSize = true, MaximumSize = new Size(420, 0) };
         ap.Controls.AddRange(new Control[] { tAgv, c1, c2 });
         ap.SetFlowBreak(c2, true);
-        ap.Controls.Add(new Label { AutoSize = true, Text = "移動：選『指定 AGV 移動到…』工具後點地圖", Margin = new Padding(3, 4, 3, 3) });
-        top.Controls.Add(Group("AGV 指令", ap));
+        ap.Controls.Add(new Label { AutoSize = true, Text = "Move: pick the 'Move AGV to…' tool, click the map", Margin = new Padding(3, 4, 3, 3) });
+        top.Controls.Add(Group("AGV commands", ap));
 
         var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 36 };
-        var d1 = new Button { Text = "加工完成 → 送回", AutoSize = true };
+        var d1 = new Button { Text = "Processing done → return", AutoSize = true };
         d1.Click += (_, _) => FinishProcessing();
-        var d2 = new Button { Text = "取消任務", AutoSize = true };
+        var d2 = new Button { Text = "Cancel task", AutoSize = true };
         d2.Click += (_, _) => { var t = SelTask(); if (t != null) { world.Scheduler.CancelTask(t); RefreshLists(); map.Invalidate(); } };
         bottom.Controls.AddRange(new Control[] { d1, d2 });
 
@@ -239,7 +239,7 @@ public class MainForm : Form
 
     private TabPage BuildAgvTab()
     {
-        var page = new TabPage("AGV / 料架");
+        var page = new TabPage("AGVs / Racks");
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36 };
         void Btn(string text, Action<Agv> act)
         {
@@ -247,9 +247,9 @@ public class MainForm : Form
             b.Click += (_, _) => { var a = SelAgvList(); if (a != null) { act(a); RefreshLists(); map.Invalidate(); } };
             bar.Controls.Add(b);
         }
-        Btn("故障 / 恢復", a => { a.Fault = !a.Fault; world.Log($"{a.Name} {(a.Fault ? "故障" : "恢復")}"); });
-        Btn("不接任務 / 恢復", a => a.SkipTask = !a.SkipTask);
-        Btn("電量設為 30%", a => a.Energy = 30);
+        Btn("Fault / Recover", a => { a.Fault = !a.Fault; world.Log($"{a.Name} {(a.Fault ? "fault" : "recovered")}"); });
+        Btn("No tasks / Resume", a => a.SkipTask = !a.SkipTask);
+        Btn("Battery 30%", a => a.Energy = 30);
         var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 260 };
         split.Panel1.Controls.Add(agvList);
         split.Panel2.Controls.Add(rackList);
@@ -260,18 +260,18 @@ public class MainForm : Form
 
     private TabPage BuildParamTab()
     {
-        var page = new TabPage("參數");
+        var page = new TabPage("Parameters");
         var items = new (string key, string label)[]
         {
-            ("MinEnergy", "接任務最低電量 %"), ("IdleEnergy", "閒置充電電量 %"), ("WorkEnergy", "可離開充電站電量 %"),
-            ("MaxEnergy", "充飽電量 %"), ("DrainPerMove", "每格耗電 %"), ("ChargePerSecond", "充電速度 %/s"),
-            ("LiftSeconds", "頂升/放下預估時間 s"),
-            ("MaxPath", "一次核准節點數"), ("ReRouteMin", "重算路徑等待(下限)s"), ("ReRouteMax", "重算路徑等待(上限)s"),
-            ("GWeight", "A* 轉彎/擁塞權重"), ("AutoChargePeriod", "自動充電檢查週期 s"), ("AutoTaskPeriod", "自動任務間隔 s"),
-            ("NoPassThroughRack", "空車不穿越儲位 (True/False)"),
+            ("MinEnergy", "Min battery for tasks %"), ("IdleEnergy", "Charge when idle below %"), ("WorkEnergy", "Leave the charger at %"),
+            ("MaxEnergy", "Full battery %"), ("DrainPerMove", "Drain per cell %"), ("ChargePerSecond", "Charge rate %/s"),
+            ("LiftSeconds", "Lift/drop estimate s"),
+            ("MaxPath", "Nodes granted at once"), ("ReRouteMin", "Re-plan wait min s"), ("ReRouteMax", "Re-plan wait max s"),
+            ("GWeight", "A* turn / congestion weight"), ("AutoChargePeriod", "Auto-charge check period s"), ("AutoTaskPeriod", "Auto-task interval s"),
+            ("NoPassThroughRack", "Empty AGVs avoid storage (True/False)"),
         };
         var rows = items.Select(i => { var tb = new TextBox { Width = 90 }; paramBoxes[i.key] = tb; return (i.label, (Control)tb); }).ToList();
-        var apply = new Button { Text = "套用參數", AutoSize = true };
+        var apply = new Button { Text = "Apply parameters", AutoSize = true };
         apply.Click += (_, _) => ApplyParams();
         rows.Add(("", apply));
         var f = Flow();
@@ -300,8 +300,8 @@ public class MainForm : Form
     {
         using var d = new OpenFileDialog { Filter = "AGV map (*.json)|*.json", InitialDirectory = Program.MapsDir };
         if (d.ShowDialog() != DialogResult.OK) return;
-        try { SetWorld(World.Load(d.FileName)); Text = $"AGV 車隊控制系統 - {Path.GetFileName(d.FileName)}"; }
-        catch (Exception e) { MessageBox.Show(e.Message, "開啟失敗"); }
+        try { SetWorld(World.Load(d.FileName)); Text = $"AGV Fleet Control System - {Path.GetFileName(d.FileName)}"; }
+        catch (Exception e) { MessageBox.Show(e.Message, "Open failed"); }
     }
 
     private void SaveFile()
@@ -310,7 +310,7 @@ public class MainForm : Form
         if (d.ShowDialog() != DialogResult.OK) return;
         world.Save(d.FileName);
         snapshot = world.ToJson();
-        world.Log($"已儲存 {d.FileName}");
+        world.Log($"Saved {d.FileName}");
     }
 
     private void ApplyParams()
@@ -322,16 +322,16 @@ public class MainForm : Form
                 var prop = typeof(Params).GetProperty(k)!;
                 prop.SetValue(world.Params, Convert.ChangeType(tb.Text, prop.PropertyType));
             }
-            world.Log("參數已更新");
+            world.Log("Parameters updated");
         }
-        catch (Exception e) { MessageBox.Show(e.Message, "參數錯誤"); }
+        catch (Exception e) { MessageBox.Show(e.Message, "Invalid parameter"); }
     }
 
     // ================================================================ loop
     private void ToggleRun()
     {
         running = !running;
-        btnRun.Text = running ? "⏸ 暫停" : "▶ 開始";
+        btnRun.Text = running ? "⏸ Pause" : "▶ Start";
     }
 
     private void Loop()
@@ -352,7 +352,7 @@ public class MainForm : Form
             RefreshLists();
         }
         FlushLog();
-        lblTime.Text = $"模擬時間 {world.Time,7:F1}s   任務 {world.Scheduler.Tasks.Count}   AGV {world.Agvs.Count}   料架 {world.Racks.Count}";
+        lblTime.Text = $"Sim time {world.Time,7:F1}s   Tasks {world.Scheduler.Tasks.Count}   AGVs {world.Agvs.Count}   Racks {world.Racks.Count}";
     }
 
     private void FlushLog()
@@ -431,24 +431,24 @@ public class MainForm : Form
         var r = world.RackAt(n);
         selected = (object)a ?? (object)r ?? n;
         map.Selected = n;
-        var info = new List<string> { $"格子 ({n.X},{n.Y}) 型態: {n.Type}{(n.TaskReserve ? "  [已被任務預約]" : "")}" };
+        var info = new List<string> { $"Cell ({n.X},{n.Y}) type: {n.Type}{(n.TaskReserve ? "  [reserved by a task]" : "")}" };
         if (n.Type == CellType.Station)
         {
-            info.Add($"加工站 {n.Name} 朝向 {n.Face} 型式 {n.Layout} 加工 {n.ProcessTime}s");
+            info.Add($"Station {n.Name}  faces {n.Face}  type {n.Layout}  process {n.ProcessTime}s");
             stName.Text = n.Name;
             stFace.SelectedItem = HeadNames.First(kv => kv.Value == n.Face).Key;
-            stLayout.SelectedItem = n.Layout == StationLayout.Rotate ? "可旋轉" : "不旋轉";
+            stLayout.SelectedItem = n.Layout == StationLayout.Rotate ? "Rotatable" : "Fixed";
             stTime.Value = (decimal)n.ProcessTime;
         }
-        if (r != null) { info.Add($"料架 {r.Name} F1朝向 {r.Face} 狀態 {r.Status}"); tRack.SelectedItem = r.Name; }
+        if (r != null) { info.Add($"Rack {r.Name}  F1 faces {r.Face}  status {r.Status}"); tRack.SelectedItem = r.Name; }
         if (a != null)
         {
             info.Add($"{a.Name} [{a.Status}] {a.DescribeState()}");
-            info.Add($"  連線 {a.Link.Text()}  模式 {a.Mode.Text()}  健康 {a.Health.Text()}  運動 {a.Motion.Describe()}  動作 {a.Action.Describe()}");
-            info.Add($"  電量 {a.Energy:F0}%  車頭 {a.Heading}  任務 {a.CurrentTask?.Describe() ?? "無"}");
+            info.Add($"  link {a.Link.Text()}  mode {a.Mode.Text()}  health {a.Health.Text()}  motion {a.Motion.Describe()}  action {a.Action.Describe()}");
+            info.Add($"  battery {a.Energy:F0}%  heading {a.Heading}  task {a.CurrentTask?.Describe() ?? "none"}");
             tAgv.SelectedItem = a.Name;
         }
-        if (n.PassList.Count > 0) info.Add("路權: " + string.Join(", ", n.PassList.Select(p => $"{p.Agv.Name}(t={p.Time})")));
+        if (n.PassList.Count > 0) info.Add("Right of way: " + string.Join(", ", n.PassList.Select(p => $"{p.Agv.Name}(t={p.Time})")));
         lblSel.Text = string.Join("\n", info);
         map.Invalidate();
     }
@@ -466,7 +466,7 @@ public class MainForm : Form
                     break;
                 case "rack":
                     var r = world.RackAt(n);
-                    if (r != null) { if (!world.RemoveRack(r)) throw new TaskException(0, "料架任務中，無法刪除"); }
+                    if (r != null) { if (!world.RemoveRack(r)) throw new TaskException(0, "The rack is in a task and cannot be deleted"); }
                     else if (n.Enable && n.Type != CellType.Charger) world.AddRack(n, HeadNames[newFace.Text]);
                     break;
                 case "agv":
@@ -482,7 +482,7 @@ public class MainForm : Form
                 default:
                     var ct = Dirs.ParseCellType(tool);
                     if (ct == CellType.Obstacle && (world.AgvAt(n) != null || world.RackAt(n) != null)) return;
-                    if (n.TaskReserve && ct != n.Type) throw new TaskException(0, "此格已被任務預約，無法修改");
+                    if (n.TaskReserve && ct != n.Type) throw new TaskException(0, "This cell is reserved by a task and cannot be changed");
                     if (ct == CellType.Station)
                     {
                         if (n.Type != CellType.Station) { n.Type = ct; n.Name = ""; }
@@ -495,7 +495,7 @@ public class MainForm : Form
             map.Invalidate();
             RefreshLists();
         }
-        catch (TaskException e) { if (click) MessageBox.Show(e.Message, "無法執行"); }
+        catch (TaskException e) { if (click) MessageBox.Show(e.Message, "Not possible"); }
     }
 
     private void WriteStation(Node n)
@@ -505,7 +505,7 @@ public class MainForm : Form
         if (name == "" || (other != null && other != n)) name = n.Name != "" ? n.Name : world.Map.NextStationName();
         n.Name = name;
         n.Face = HeadNames[stFace.Text];
-        n.Layout = stLayout.Text == "可旋轉" ? StationLayout.Rotate : StationLayout.None;
+        n.Layout = stLayout.Text == "Rotatable" ? StationLayout.Rotate : StationLayout.None;
         n.ProcessTime = (double)stTime.Value;
     }
 
@@ -513,7 +513,7 @@ public class MainForm : Form
     {
         if (selected is not Node { Type: CellType.Station } n)
         {
-            MessageBox.Show("請先用『選取』工具點一個加工站", "提示");
+            MessageBox.Show("Click a station with the Select tool first.", "Hint");
             return;
         }
         WriteStation(n);
@@ -525,7 +525,7 @@ public class MainForm : Form
     private void Try(Action act)
     {
         try { act(); }
-        catch (TaskException e) { MessageBox.Show(e.Message, "無法建立任務"); }
+        catch (TaskException e) { MessageBox.Show(e.Message, "Cannot create the task"); }
         RefreshLists();
         map.Invalidate();
     }
@@ -534,8 +534,8 @@ public class MainForm : Form
     {
         var rack = world.FindRack(tRack.Text);
         var st = world.Map.StationByName(tStation.Text);
-        if (rack == null || st == null) throw new TaskException(0, "請選擇料架與加工站");
-        var face = tFace.Text == "不指定" ? RackFace.None : Enum.Parse<RackFace>(tFace.Text);
+        if (rack == null || st == null) throw new TaskException(0, "Choose a rack and a station");
+        var face = tFace.Text == "Any" ? RackFace.None : Enum.Parse<RackFace>(tFace.Text);
         var prio = Enum.Parse<Priority>(tPrio.Text);
         MTask t = tAction.SelectedIndex switch
         {
@@ -551,11 +551,11 @@ public class MainForm : Form
     {
         string txt = tPtime.Text.Trim();
         if (txt == "") return null;
-        if (!double.TryParse(txt, out double v)) throw new TaskException(0, $"加工時間「{txt}」不是數字");
+        if (!double.TryParse(txt, out double v)) throw new TaskException(0, $"Process time \"{txt}\" is not a number");
         return v;
     }
 
-    private Agv SelAgvCombo() => world.FindAgv(tAgv.Text) ?? throw new TaskException(0, "請先在『任務』頁選擇 AGV");
+    private Agv SelAgvCombo() => world.FindAgv(tAgv.Text) ?? throw new TaskException(0, "Choose an AGV on the Tasks tab first");
     private Agv SelAgvList() => agvList.SelectedItems.Count > 0 ? world.FindAgv(agvList.SelectedItems[0].Name) : null;
     private MTask SelTask() => taskList.SelectedItems.Count > 0 ? world.Scheduler.Tasks.FirstOrDefault(t => t.Id.ToString() == taskList.SelectedItems[0].Name) : null;
 
@@ -564,7 +564,7 @@ public class MainForm : Form
         var t = SelTask();
         if (t is not RackHookTask || t.Status != TaskStatus.ArriveDest)
         {
-            MessageBox.Show("請選擇狀態為 ArriveDest 的加工任務", "提示");
+            MessageBox.Show("Select a processing task with status ArriveDest.", "Hint");
             return;
         }
         if (world.Manager.FinishProcessing(t)) world.Manager.Returned.Add(t.Id);
@@ -809,7 +809,7 @@ public class MapPanel : Panel
             var rc = R(a.Loc);
             DrawAgv(g, rc, a.Color, a.Heading, a.Name.Length >= 2 ? a.Name[^2..] : a.Name, a.Dock, a.Fault, a.Energy);
             // running action (or charging) written under the AGV
-            string tag = a.Action.Kind.Tag() ?? (a.Charging ? "充電" : null);
+            string tag = a.Action.Kind.Tag() ?? (a.Charging ? "Chg" : null);
             if (tag != null)
             {
                 var box = new RectangleF(rc.X + s * .05f, rc.Bottom - s * .28f - 1, s * .9f, s * .28f);
@@ -852,7 +852,7 @@ public class LegendPanel : Panel
         float unit = Math.Max(22 * k, Math.Min(39 * k, avail / 16));
         float s = (float)Math.Floor(unit * .78f), gap = unit - s;
         float x0 = 8 * k, tx = x0 + s + 8 * k, y = 8 * k;
-        var fam = "Microsoft JhengHei UI";
+        var fam = "Segoe UI";
         using var fTitle = new Font(fam, 12, FontStyle.Bold);
         using var fSec = new Font(fam, 10, FontStyle.Bold);
         using var fTxt = new Font(fam, 10);
@@ -863,7 +863,7 @@ public class LegendPanel : Panel
         var purple = Color.FromArgb(142, 68, 173);
         var blue = Color.FromArgb(59, 130, 246);
 
-        g.DrawString("圖例", fTitle, Brushes.Black, x0, y);
+        g.DrawString("Legend", fTitle, Brushes.Black, x0, y);
         y += 30 * k;
 
         void Section(string t)
@@ -889,24 +889,24 @@ public class LegendPanel : Panel
         Action<RectangleF> Cell(CellType t) => rc => MapPanel.DrawCell(g, rc, t, grid);
         float Mid(RectangleF rc) => rc.Y + rc.Height / 2;
 
-        Section("地圖格子");
-        Row("走道", "AGV 可通行", Cell(CellType.Empty));
-        Row("障礙物", "不可通行", Cell(CellType.Obstacle));
-        Row("儲位", "放料架", Cell(CellType.Storage));
-        Row("停車位", "閒置時停這裡（可通行）", rc => { Cell(CellType.Parking)(rc); MapPanel.DrawParking(g, rc); });
-        Row("充電站", "低電量自動前往", rc => { Cell(CellType.Charger)(rc); MapPanel.DrawCharger(g, rc); });
-        Row("加工站", "箭頭＝料架面朝向", rc => { Cell(CellType.Station)(rc); MapPanel.DrawStation(g, rc, Heading.LEFT, "S1", false); });
-        Section("物件");
-        Row("料架", "黃線＝F1 面", rc => { Cell(CellType.Storage)(rc); MapPanel.DrawRack(g, rc, Heading.UP, null, false, false); });
-        Row("任務中的料架", null, rc => { Cell(CellType.Storage)(rc); MapPanel.DrawRack(g, rc, Heading.UP, null, true, false); });
-        Row("AGV", "三角＝車頭 上條＝電量", rc => MapPanel.DrawAgv(g, rc, blue, Heading.UP, "01", false, false, 70));
-        Row("頂著料架的 AGV", "黃色外框", rc => MapPanel.DrawAgv(g, rc, blue, Heading.UP, "01", true, false, 70));
-        Row("故障 AGV", null, rc => MapPanel.DrawAgv(g, rc, blue, Heading.UP, "", false, true, 70));
-        Section("路徑 / 預約");
-        Row("規劃路徑", "虛線", rc => { using var p = new Pen(purple, 1) { DashStyle = DashStyle.Dash }; g.DrawLine(p, rc.X, Mid(rc), rc.Right, Mid(rc)); });
-        Row("已核准路段", "粗線，可以前進", rc => { using var p = new Pen(purple, Math.Max(3, s / 8)) { StartCap = LineCap.Round, EndCap = LineCap.Round }; g.DrawLine(p, rc.X + 2, Mid(rc), rc.Right - 2, Mid(rc)); });
-        Row("任務目的地", "小圓圈", rc => { using var p = new Pen(purple, 2); g.DrawEllipse(p, rc.X + s * .38f, rc.Y + s * .38f, s * .24f, s * .24f); });
-        Row("任務預約格", "橘色虛線框", rc => { Cell(CellType.Empty)(rc); using var p = new Pen(Color.FromArgb(230, 126, 34)) { DashStyle = DashStyle.Dash }; g.DrawRectangle(p, rc.X + 2, rc.Y + 2, s - 4, s - 4); });
-        Row("選取中", null, rc => { using var p = new Pen(Color.FromArgb(233, 30, 99), 3); g.DrawRectangle(p, rc.X + 2, rc.Y + 2, s - 4, s - 4); });
+        Section("Map cells");
+        Row("Aisle", "AGVs can drive here", Cell(CellType.Empty));
+        Row("Obstacle", "not passable", Cell(CellType.Obstacle));
+        Row("Storage", "holds racks", Cell(CellType.Storage));
+        Row("Parking", "idle AGVs park (passable)", rc => { Cell(CellType.Parking)(rc); MapPanel.DrawParking(g, rc); });
+        Row("Charger", "AGVs go here at low battery", rc => { Cell(CellType.Charger)(rc); MapPanel.DrawCharger(g, rc); });
+        Row("Station", "arrow = rack face direction", rc => { Cell(CellType.Station)(rc); MapPanel.DrawStation(g, rc, Heading.LEFT, "S1", false); });
+        Section("Objects");
+        Row("Rack", "yellow line = F1 face", rc => { Cell(CellType.Storage)(rc); MapPanel.DrawRack(g, rc, Heading.UP, null, false, false); });
+        Row("Rack in a task", null, rc => { Cell(CellType.Storage)(rc); MapPanel.DrawRack(g, rc, Heading.UP, null, true, false); });
+        Row("AGV", "▲ heading, top bar battery", rc => MapPanel.DrawAgv(g, rc, blue, Heading.UP, "01", false, false, 70));
+        Row("AGV carrying a rack", "yellow outline", rc => MapPanel.DrawAgv(g, rc, blue, Heading.UP, "01", true, false, 70));
+        Row("Faulty AGV", null, rc => MapPanel.DrawAgv(g, rc, blue, Heading.UP, "", false, true, 70));
+        Section("Routes / reservations");
+        Row("Planned route", "dashed", rc => { using var p = new Pen(purple, 1) { DashStyle = DashStyle.Dash }; g.DrawLine(p, rc.X, Mid(rc), rc.Right, Mid(rc)); });
+        Row("Granted section", "thick, may drive on", rc => { using var p = new Pen(purple, Math.Max(3, s / 8)) { StartCap = LineCap.Round, EndCap = LineCap.Round }; g.DrawLine(p, rc.X + 2, Mid(rc), rc.Right - 2, Mid(rc)); });
+        Row("Task destination", "small circle", rc => { using var p = new Pen(purple, 2); g.DrawEllipse(p, rc.X + s * .38f, rc.Y + s * .38f, s * .24f, s * .24f); });
+        Row("Reserved by a task", "orange dashed box", rc => { Cell(CellType.Empty)(rc); using var p = new Pen(Color.FromArgb(230, 126, 34)) { DashStyle = DashStyle.Dash }; g.DrawRectangle(p, rc.X + 2, rc.Y + 2, s - 4, s - 4); });
+        Row("Selected", null, rc => { using var p = new Pen(Color.FromArgb(233, 30, 99), 3); g.DrawRectangle(p, rc.X + 2, rc.Y + 2, s - 4, s - 4); });
     }
 }

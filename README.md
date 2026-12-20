@@ -4,9 +4,7 @@ A re-architected version of an original C# project (G4B_VCS, .NET Framework WinF
 
 It simulates a fleet of AGVs on a grid map: task scheduling, auction-based dispatch, A* path planning, right-of-way arbitration, rack transport and rotation, processing stations and automatic charging. It has a graphical interface with a built-in map editor.
 
-![Main window: demo map with AGVs, planned paths and reservations, coordinate rulers, the legend and the task panel](docs/images/screenshot.png)
-
-> The application's interface text is in Traditional Chinese. Below, button names are given in English with the original label in parentheses.
+![Main window running the demo map with auto-generated tasks: AGVs, planned routes and reservations, coordinate rulers, the legend and the map editing tab](docs/images/screenshot.png)
 
 ## One-click run
 
@@ -32,42 +30,44 @@ Double-click run.bat
 ## Using the program
 
 ### Top toolbar
-- **Start / Pause (▶ 開始 / ⏸ 暫停)**, **Step (單步)**: control the simulation. **Speed (速度)** is simulation steps per second (1 step = 0.5 simulated seconds).
-- **New map (新地圖)**: create an empty map with the width × height on the right.
-- **Demo map / Open… / Save… (展示地圖 / 開啟… / 儲存…)**: maps are saved as JSON (including racks, AGVs and parameters).
-- **Reset simulation (重置模擬)**: return to the state of the last load or save.
-- **Auto-generate tasks (自動產生任務)**: random "rack → station → back to storage" tasks, for demos.
-- **Auto-park idle AGVs (閒置自動停車)**: idle AGVs standing on ordinary aisles move to parking spots.
+- **▶ Start / ⏸ Pause**, **Step**: control the simulation. **Speed (steps/s)** is simulation steps per second (1 step = 0.5 simulated seconds).
+- **New map**: create an empty map with the width × height on the right.
+- **Demo map / Open… / Save…**: maps are saved as JSON (including racks, AGVs and parameters).
+- **Reset simulation**: return to the state of the last load or save.
+- **Auto-generate tasks**: random "rack → station → back to storage" tasks, for demos.
+- **Auto-park idle AGVs**: idle AGVs standing on ordinary aisles move to parking spots.
+- **Show routes**: show or hide the planned routes, granted sections and task destinations.
+- On the right: simulation time and the number of tasks, AGVs and racks.
 
 ### Map editing (first tab on the right)
-Choose a tool, then click or drag on the map:
+Choose a tool, then click or drag on the map (**Select / inspect** only selects):
 
 | Tool | Meaning |
 |---|---|
-| Aisle (走道) | AGVs can drive here |
-| Obstacle (障礙物) | not passable |
-| Storage (儲位) | rack storage area; cannot be crossed while carrying a rack |
-| Parking (停車位) | part of the aisle (passable); idle AGVs park here. On the demo map these are the outermost top and bottom rows |
-| Charger (充電站) | AGVs go here automatically when their battery is low |
-| Station (加工站) | transport destination; can only be an end point, never crossed. Name, rack-face direction, whether it can rotate and processing time are configurable |
-| Rack (料架) | click an empty cell to add one, click a rack to delete it |
-| AGV | click an empty cell to add one, click an AGV to delete it |
-| Move AGV to… (指定 AGV 移動到…) | choose an AGV on the Tasks tab first, then click the target cell |
+| Aisle | AGVs can drive here |
+| Obstacle | not passable |
+| Storage | rack storage area; cannot be crossed while carrying a rack |
+| Parking | part of the aisle (passable); idle AGVs park here. On the demo map these are the outermost top and bottom rows |
+| Charger | AGVs go here automatically when their battery is low |
+| Station | transport destination; can only be an end point, never crossed. Set its name, rack-face direction, type (Rotatable / Fixed) and process time under **Station properties**, then **Apply to the selected station** |
+| Rack (add / delete) | click an empty cell to add one, click a rack to delete it; **New rack / AGV** sets the F1 face of new racks |
+| AGV (add / delete) | click an empty cell to add one, click an AGV to delete it; **New rack / AGV** sets the heading of new AGVs |
+| Move AGV to… | choose an AGV on the Tasks tab first, then click the target cell |
 
 Right-click a cell to see its information: type, reservations, right of way; on an AGV it also lists the value of each of its state fields. Cell coordinates are marked around the map.
 
 **Deleting objects:** racks and AGVs are deleted by clicking them with their add/delete tool; obstacles, storage, chargers and stations are painted back with the Aisle tool. Racks in use by a task and reserved cells cannot be deleted; cancel the task first.
 
 ### Tasks (second tab)
-- **New transport task (新增搬運任務)**: choose a rack, a station and the rack face (F1–F4) that should face the station, then the action on arrival:
-  - *Return after processing (HookOn)*: the AGV waits at the station holding the rack and takes it back to storage when the processing time is up. **Processing time s (加工時間 s)** can override the time for this task: empty = use the station's setting, 0 = press **Processing done → return (加工完成 → 送回)** by hand.
+- **New transport task**: choose a rack, a station, the rack face (F1–F4, or Any) that should face the station, the priority and the action **On arrival**:
+  - *Return after processing (HookOn)*: the AGV waits at the station holding the rack and takes it back to storage when the processing time is up. **Process time s** can override the time for this task: empty = use the station's setting, 0 = select the task and press **Processing done → return** by hand.
   - *Drop and leave (ToIdle)*: the rack stays at the station and the AGV goes back to a parking spot.
-  - *Drop and finish (Stay)*
-- **Return rack (料架回庫)**: take a rack back to its own storage cell; if that cell is taken, to the nearest free one.
-- **Go charge / Go park (去充電 / 回停車位)**: commands for the selected AGV.
-- **Cancel task (取消任務)**
+  - *Drop and finish (Stay)*: the rack is dropped at the station and the task ends there; the AGV is then idle and leaves the station (see below).
+- **Return rack**: take a rack back to its own storage cell; if that cell is taken, to the nearest free one.
+- **Go charge / Go park**: commands for the AGV chosen under **AGV commands**.
+- **Cancel task**: cancels the task selected in the list.
 
-A task being processed shows in the list as e.g. "processing @ S1(1,2), 3.0 s left".
+The task list shows each task's number, type (Carry, Process, Return, Charge, Move), rack, destination, AGV and status; a task being processed shows e.g. `processing @ S1(1,2), 3.0 s left`.
 
 ### Where idle AGVs park
 An idle AGV **may not stay under a rack or on a station**; it always returns to an aisle:
@@ -76,10 +76,10 @@ An idle AGV **may not stay under a rack or on a station**; it always returns to 
 2. if the map has no parking spots (or all are full), an aisle cell not next to storage, stations or chargers, so entrances stay clear;
 3. if a parked AGV blocks another AGV's route, it moves to another parking spot or steps aside (the log shows "idle yield").
 
-Idle AGVs on storage or stations always leave, whatever the Auto-park switch says. The switch only controls whether AGVs on ordinary aisles move to parking spots.
+Idle AGVs on storage or stations always leave, whatever the **Auto-park idle AGVs** switch says. The switch only controls whether AGVs on ordinary aisles move to parking spots.
 
 ### AGVs / Racks (third tab)
-A live status list (refreshed every 0.2 s). You can simulate a **fault** (the task pauses and other AGVs drive around it), **no tasks** (不接任務) and **battery 30%** (triggers automatic charging).
+Live status lists of the AGVs and racks (refreshed every 0.2 s). Select an AGV and press **Fault / Recover** (the task pauses and other AGVs drive around it), **No tasks / Resume** (it takes no new tasks) or **Battery 30%** (triggers automatic charging).
 
 #### AGV state
 An AGV's state is split into independent fields (`Agv` in `Core/Entities.cs`); each field answers one question:
@@ -88,21 +88,21 @@ An AGV's state is split into independent fields (`Agv` in `Core/Entities.cs`); e
 |---|---|---|
 | `Link` | simulated | whether the VCS can command it (the C# version has simulated AGVs only; the field is kept for connecting real AGVs later) |
 | `Mode` | auto / manual | in manual mode it gets no new tasks and other AGVs plan around it |
-| `Health` | ok / fault | fault = set with **Fault / Recover (故障 / 恢復)** in the list |
+| `Health` | ok / fault | fault = set with **Fault / Recover** on the AGVs / Racks tab |
 | `Motion` | stopped / moving / turning | moving: reported once per straight run; the target is the **next turning point** (from the task's full planned route, not the right-of-way window), with the cells left and how many of them are granted; turning: with the **clockwise / counter-clockwise angle** (+90 CW, -90 CCW, 180) |
 | `Action` | none / lift rack / drop rack / rotate rack | with the rack name, cell and **estimated time left**; rotate rack also carries the CW / CCW angle |
 | `Charging` | yes / no | charging now |
 | `Dock` + `CurrentRack` | | whether it carries a rack, and which one |
 | `Blocked` (derived) | | it has a task that needs to move but is standing still, i.e. waiting for right of way |
 
-The list's status column combines these fields into one line, for example `移動至 S2(1,5)，剩 9 格（已核准 4 格） | 載 R06` (moving to S2(1,5), 9 cells left, 4 granted, carrying R06), `原地逆時針90°` (turning 90° CCW in place), `頂升料架 R06 @ (12,2)，預估剩 1.5s` (lifting rack R06 at (12,2), about 1.5 s left) or `等待路權 4s` (waiting for right of way, 4 s). An AGV performing an action is tagged under it on the map (lift / drop / rotate rack / charging).
+The list's status column combines these fields into one line, for example `moving to S2(1,5), 9 cells left (4 granted) | carrying R06`, `turning 90° CCW in place`, `lift rack R06 @ (12,2), about 1.5s left` or `waiting for right of way 4s`. An AGV performing an action is tagged under it on the map: **Lift**, **Drop**, **Rot** (rotate rack), **Chg+** / **Chg-** (start / stop charging) and **Chg** while charging. Right-click an AGV for all its fields.
 
 **Lift / drop time** (**Lift/drop estimate s** on the Parameters tab, `lift_seconds`, default 1 s): simulated AGVs take this long to lift or drop. The estimate for rotating a rack = the turn time per 90° × the angle.
 
 `Agv.Status` (`AgvStatus`) is a summary derived from the fields above and cannot be set directly. Priority: offline > fault > manual > action > charging > charge finished > turning > processing > moving > waiting for right of way (Blocked) > idle.
 
 ### Parameters (fourth tab)
-Battery thresholds, consumption and charging rates, lift time, number of right-of-way nodes, A* weights and so on. **Apply parameters (套用參數)** makes them take effect; **Save (儲存)** also writes them into the map file.
+Battery thresholds, consumption and charging rates, lift time, number of right-of-way nodes, A* weights and so on. **Apply parameters** makes them take effect; **Save…** on the toolbar also writes them into the map file.
 
 ### Legend
 A **legend** column on the right of the map shows each kind of cell, object and path drawn the same way as on the map.
